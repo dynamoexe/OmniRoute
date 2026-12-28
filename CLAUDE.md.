@@ -1,0 +1,37 @@
+# OmniRoute - Claude Instructions
+
+## 1. Project Understanding
+- Always inspect the existing codebase before working.
+- Understand the architecture, dependencies, routing system and integrations.
+- Read relevant documentation before making decisions.
+
+## 2. Composio Integration
+- When Composio tools are available, discover relevant tools automatically.
+- Search for the appropriate tools.
+- Retrieve their schemas before execution.
+- Prefer read-only tools for research and inspection.
+
+## 3. Development Rules
+- Never modify files without understanding their purpose.
+- Never delete files without explicit approval.
+- Never commit or push without explicit approval.
+- Explain proposed changes before implementation.
+- Preserve existing functionality.
+
+## 4. Security
+- Never expose API keys, secrets or environment variables.
+- Never send private credentials to external services.
+- Ask before performing sensitive operations.
+
+## 5. Testing
+- Run appropriate tests after approved changes.
+- Report errors clearly.
+- Never claim a test passed if it was not executed.
+
+## 6. Communication
+- Explain findings clearly.
+- Give detailed technical reports.
+- Recommend improvements before implementing them.
+
+## Main Rule
+Understand first, analyze second, propose changes third, and wait for approval before modifying the project.
