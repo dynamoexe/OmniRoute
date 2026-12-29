@@ -1,0 +1,1 @@
+- **fix(db):** provider credentials are no longer stored in plaintext when encryption is enabled and the cipher fails; the write is refused instead
