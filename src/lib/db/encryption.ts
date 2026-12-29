@@ -613,18 +613,36 @@ export function probeStoredSecrets(db: {
  * Encrypt sensitive fields in a connection object (mutates in-place).
  * After decryption that required legacy key, re-encrypt with static key
  * to migrate tokens automatically.
+ *
+ * Fails closed: encrypt() returns its input when the cipher fails, so every
+ * result is checked before it can reach the database. `encryptValue` is
+ * injectable so a test can reach that branch.
  */
-export function encryptConnectionFields<T extends ConnectionFields | null | undefined>(conn: T): T {
+export function encryptConnectionFields<T extends ConnectionFields | null | undefined>(
+  conn: T,
+  encryptValue: typeof encrypt = encrypt
+): T {
   if (!isEncryptionEnabled()) return conn;
   if (!conn) return conn;
 
-  if (conn.apiKey) conn.apiKey = encrypt(conn.apiKey);
-  if (conn.accessToken) conn.accessToken = encrypt(conn.accessToken);
-  if (conn.refreshToken) conn.refreshToken = encrypt(conn.refreshToken);
-  if (conn.idToken) conn.idToken = encrypt(conn.idToken);
+  const seal = <V extends string | null | undefined>(value: V): V => {
+    const stored = encryptValue(value);
+    if (typeof value === "string" && value !== "" && !looksEncrypted(stored)) {
+      throw new Error(
+        "Refusing to store a provider credential in plaintext: encryption is enabled but " +
+          "the value was not encrypted. Check STORAGE_ENCRYPTION_KEY and retry."
+      );
+    }
+    return stored as V;
+  };
+
+  if (conn.apiKey) conn.apiKey = seal(conn.apiKey);
+  if (conn.accessToken) conn.accessToken = seal(conn.accessToken);
+  if (conn.refreshToken) conn.refreshToken = seal(conn.refreshToken);
+  if (conn.idToken) conn.idToken = seal(conn.idToken);
   if (conn.providerSpecificData) {
     conn.providerSpecificData = mapProviderSpecificDataSecrets(conn.providerSpecificData, (value) =>
-      encrypt(value)
+      seal(value)
     );
   }
   return conn;
